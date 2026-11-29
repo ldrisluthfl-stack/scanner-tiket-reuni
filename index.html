@@ -4,28 +4,42 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f172a">
+
 <title>Scanner Tiket Reuni</title>
+
 <script src="https://unpkg.com/html5-qrcode"></script>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
-  padding: 20px;
-  font-family: Arial, sans-serif;
+  padding: 18px;
   background: #f1f5f9;
+  font-family: Arial, sans-serif;
   color: #1e293b;
 }
 
 .container {
-  max-width: 450px;
+  max-width: 460px;
   margin: auto;
 }
 
-.header {
+header {
   text-align: center;
-  margin-bottom: 20px;
+  padding: 12px 0 20px;
+}
+
+header h2 {
+  margin-bottom: 5px;
+}
+
+.subtitle {
+  color: #64748b;
+  font-size: 13px;
 }
 
 .card {
@@ -33,7 +47,11 @@ body {
   padding: 18px;
   border-radius: 14px;
   margin-bottom: 16px;
-  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+  box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+
+h3 {
+  margin-top: 0;
 }
 
 .mode {
@@ -41,38 +59,52 @@ body {
   gap: 10px;
 }
 
-.mode button {
-  width: 50%;
-  margin-top: 0;
-  background: #94a3b8;
-}
-
-.mode button.active.attendance {
-  background: #2563eb;
-}
-
-.mode button.active.meal {
-  background: #16a34a;
-}
-
 button {
-  width: 100%;
-  padding: 15px;
   border: none;
+  padding: 15px;
   border-radius: 9px;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: bold;
-  margin-top: 10px;
-  color: white;
   cursor: pointer;
 }
 
-#startBtn { background: #2563eb; }
-#startBtn.meal { background: #16a34a; }
-.stop { background: #64748b; }
+.mode button {
+  width: 50%;
+  color: #475569;
+  background: #e2e8f0;
+}
+
+.mode .selected.attendance {
+  background: #2563eb;
+  color: white;
+}
+
+.mode .selected.meal {
+  background: #16a34a;
+  color: white;
+}
+
+#startBtn {
+  width: 100%;
+  background: #2563eb;
+  color: white;
+  margin-top: 15px;
+}
+
+#startBtn.meal {
+  background: #16a34a;
+}
+
+#stopBtn {
+  width: 100%;
+  background: #64748b;
+  color: white;
+  margin-top: 10px;
+}
 
 button:disabled {
   opacity: .5;
+  cursor: not-allowed;
 }
 
 #reader {
@@ -81,66 +113,97 @@ button:disabled {
   border-radius: 10px;
 }
 
-#result {
-  display: none;
-  padding: 20px;
-  border-radius: 12px;
-  margin-bottom: 16px;
-  text-align: center;
+#reader video {
+  border-radius: 10px;
 }
 
-.valid {
+#result {
+  display: none;
+  text-align: center;
+  border-radius: 12px;
+  padding: 20px 12px;
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+
+#result h2 {
+  font-size: 20px;
+}
+
+#result h3 {
+  font-size: 22px;
+  margin: 12px 0;
+}
+
+#result p {
+  line-height: 1.5;
+}
+
+.success {
   display: block !important;
   background: #dcfce7;
   color: #166534;
 }
 
-.used {
+.duplicate {
   display: block !important;
   background: #fee2e2;
   color: #991b1b;
 }
 
-.invalid {
+.warning {
   display: block !important;
   background: #fef3c7;
   color: #92400e;
 }
 
-.error {
+.failed {
   display: block !important;
   background: #e2e8f0;
   color: #334155;
-}
-
-.small {
-  font-size: 13px;
-  color: #64748b;
-  text-align: center;
 }
 
 #status {
   text-align: center;
   font-size: 13px;
   color: #64748b;
+  margin-bottom: 0;
+}
+
+.guide {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #475569;
+}
+
+.mode-label {
+  font-size: 13px;
+  color: #64748b;
+  text-align: center;
+  margin-bottom: 0;
 }
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
-  <div class="header">
+  <header>
     <h2>🎟️ SCANNER TIKET REUNI</h2>
-    <p class="small">Sistem Validasi Peserta Reuni</p>
-  </div>
+    <div class="subtitle">
+      Sistem Validasi Peserta Reuni
+    </div>
+  </header>
 
   <div class="card">
+
     <h3>Pilih Aktivitas</h3>
 
     <div class="mode">
+
       <button id="attendanceBtn"
-        class="active attendance"
+        class="selected attendance"
         onclick="selectMode('attendance')">
         ✓ KEHADIRAN
       </button>
@@ -149,53 +212,78 @@ button:disabled {
         onclick="selectMode('meal')">
         🍽 MAKAN
       </button>
+
     </div>
 
-    <p id="modeInfo" class="small">
+    <p class="mode-label" id="modeInfo">
       Mode aktif: KEHADIRAN
     </p>
+
   </div>
 
   <div class="card">
+
     <div id="reader"></div>
 
-    <button id="startBtn" onclick="startScanner()">
-      MULAI SCAN QR CODE
+    <button id="startBtn"
+      onclick="startScanner()">
+      MULAI SCAN KEHADIRAN
     </button>
 
-    <button id="stopBtn" class="stop"
-      onclick="stopScanner()" style="display:none">
+    <button id="stopBtn"
+      onclick="stopScanner()"
+      style="display:none">
       STOP KAMERA
     </button>
 
-    <p id="status">Scanner belum diaktifkan.</p>
+    <p id="status">
+      Scanner belum diaktifkan.
+    </p>
+
   </div>
 
   <div id="result"></div>
 
   <div class="card">
-    <h3>Petunjuk Petugas</h3>
-    <p>1. Pilih aktivitas Kehadiran atau Makan.</p>
-    <p>2. Aktifkan kamera scanner.</p>
-    <p>3. Arahkan kamera ke QR Code peserta.</p>
-    <p>4. Tunggu hasil validasi.</p>
-    <p>5. Lanjutkan scan peserta berikutnya.</p>
+
+    <h3>Petunjuk Penggunaan</h3>
+
+    <div class="guide">
+      1. Pilih aktivitas Kehadiran atau Makan.<br>
+      2. Klik tombol Mulai Scan.<br>
+      3. Arahkan kamera ke QR Code peserta.<br>
+      4. Tunggu hasil validasi.<br>
+      5. Scan peserta berikutnya.
+    </div>
+
   </div>
 
 </div>
 
+
 <script>
 
-// URL GOOGLE APPS SCRIPT
-const API_URL =
-'https://script.google.com/macros/s/AKfycbwBRpZ3PaP8H90P36iQMfjHcDCkD6LYH4tZMLuq4X7takbFXYDvMljEYLCvjMDs_zfH/exec';
+/****************************************************
+ * KONFIGURASI
+ ****************************************************/
+
+const API_URL = 'https://script.google.com/macros/s/AKfycbxC_1lw6kFMCcclllaqzz8SZpUF3uRkpRGrAzjcMo9dHCvfuRLRtGw84UTG_d0zjXOb/exec';
+
+
+/****************************************************
+ * VARIABEL
+ ****************************************************/
 
 let scanner = null;
 let scanning = false;
 let processing = false;
-
-// MODE AKTIVITAS
 let currentMode = 'attendance';
+let requestTimer = null;
+
+
+/****************************************************
+ * PILIH AKTIVITAS
+ ****************************************************/
 
 function selectMode(mode) {
 
@@ -208,16 +296,16 @@ function selectMode(mode) {
 
   document.getElementById('attendanceBtn')
     .className = mode === 'attendance'
-    ? 'active attendance' : '';
+      ? 'selected attendance' : '';
 
   document.getElementById('mealBtn')
     .className = mode === 'meal'
-    ? 'active meal' : '';
+      ? 'selected meal' : '';
 
   document.getElementById('modeInfo').textContent =
     mode === 'attendance'
-    ? 'Mode aktif: KEHADIRAN'
-    : 'Mode aktif: MAKAN';
+      ? 'Mode aktif: KEHADIRAN'
+      : 'Mode aktif: MAKAN';
 
   const startBtn = document.getElementById('startBtn');
 
@@ -225,51 +313,82 @@ function selectMode(mode) {
 
   startBtn.textContent =
     mode === 'attendance'
-    ? 'MULAI SCAN KEHADIRAN'
-    : 'MULAI SCAN MAKAN';
+      ? 'MULAI SCAN KEHADIRAN'
+      : 'MULAI SCAN MAKAN';
 
-  document.getElementById('result').style.display = 'none';
+  hideResult();
+
 }
 
-// MENAMPILKAN HASIL
+
+/****************************************************
+ * HASIL SCAN
+ ****************************************************/
+
 function showResult(type, title, message, nama, waktu) {
 
   const box = document.getElementById('result');
 
   box.className = type;
 
-  let html = '<h2>' + title + '</h2>';
-  html += '<p>' + escapeHtml(message || '') + '</p>';
+  let html = '<h2>' + escapeHtml(title) + '</h2>';
 
   if (nama) {
     html += '<h3>' + escapeHtml(nama) + '</h3>';
   }
 
+  if (message) {
+    html += '<p>' + escapeHtml(message) + '</p>';
+  }
+
   if (waktu) {
-    html += '<p>Waktu: ' + escapeHtml(waktu) + '</p>';
+    html += '<p><b>Waktu:</b><br>' +
+      escapeHtml(waktu) + '</p>';
   }
 
   box.innerHTML = html;
   box.style.display = 'block';
+
 }
 
-// KEAMANAN TEKS
+
+function hideResult() {
+
+  const box = document.getElementById('result');
+
+  box.style.display = 'none';
+  box.className = '';
+
+}
+
+
 function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, c => ({
+
+  return String(value).replace(/[&<>"']/g, char => ({
     '&': '&amp;',
     '<': '&lt;',
     '>': '&gt;',
     '"': '&quot;',
     "'": '&#39;'
-  })[c]);
+  })[char]);
+
 }
 
-// MULAI KAMERA
+
+/****************************************************
+ * MULAI SCANNER
+ ****************************************************/
+
 async function startScanner() {
 
   if (scanning || processing) return;
 
-  document.getElementById('result').style.display = 'none';
+  if (!API_URL.startsWith('https://script.google.com/')) {
+    alert('Masukkan URL Google Apps Script terlebih dahulu.');
+    return;
+  }
+
+  hideResult();
 
   try {
 
@@ -281,7 +400,10 @@ async function startScanner() {
       { facingMode: 'environment' },
       {
         fps: 10,
-        qrbox: { width: 230, height: 230 }
+        qrbox: {
+          width: 230,
+          height: 230
+        }
       },
       onScanSuccess
     );
@@ -292,28 +414,40 @@ async function startScanner() {
     document.getElementById('stopBtn').style.display = 'block';
 
     document.getElementById('status').textContent =
-      'Kamera aktif. Silakan scan tiket.';
+      'Kamera aktif. Silakan scan QR Code.';
 
   } catch (error) {
 
     showResult(
-      'error',
+      'failed',
       'KAMERA GAGAL',
-      'Periksa izin kamera dan koneksi internet.'
+      'Pastikan izin kamera sudah diberikan dan halaman dibuka melalui HTTPS.'
     );
 
+    document.getElementById('status').textContent =
+      'Tidak dapat mengaktifkan kamera.';
+
   }
+
 }
 
-// STOP KAMERA
+
+/****************************************************
+ * STOP SCANNER
+ ****************************************************/
+
 async function stopScanner() {
 
   if (!scanner || !scanning) return;
 
   try {
+
     await scanner.stop();
+
   } catch (error) {
-    console.log(error);
+
+    console.error(error);
+
   }
 
   scanning = false;
@@ -323,7 +457,11 @@ async function stopScanner() {
 
 }
 
-// QR BERHASIL DIBACA
+
+/****************************************************
+ * QR CODE BERHASIL DIBACA
+ ****************************************************/
+
 async function onScanSuccess(decodedText) {
 
   if (processing) return;
@@ -333,23 +471,52 @@ async function onScanSuccess(decodedText) {
   await stopScanner();
 
   document.getElementById('status').textContent =
-    'Memeriksa tiket ke server...';
+    'Sedang memeriksa tiket...';
 
   showResult(
-    'error',
-    'MEMERIKSA TIKET...',
+    'failed',
+    'MEMERIKSA TIKET',
     'Mohon tunggu sebentar.'
   );
 
-  validateWithServer(decodedText);
+  validateTicket(decodedText);
 
 }
 
-// KIRIM DATA KE GOOGLE APPS SCRIPT
-function validateWithServer(token) {
+
+/****************************************************
+ * KIRIM TOKEN KE GOOGLE APPS SCRIPT
+ ****************************************************/
+
+function validateTicket(token) {
 
   const callbackName =
-    'handleTicketResponse';
+    'ticketCallback_' + Date.now() + '_' +
+    Math.floor(Math.random() * 100000);
+
+  const script = document.createElement('script');
+
+  let completed = false;
+
+  function finish() {
+
+    if (completed) return;
+
+    completed = true;
+
+    clearTimeout(requestTimer);
+
+    script.remove();
+
+    delete window[callbackName];
+
+    processing = false;
+
+    document.getElementById('status').textContent =
+      'Siap untuk scan peserta berikutnya.';
+
+  }
+
 
   window[callbackName] = function(response) {
 
@@ -358,10 +525,8 @@ function validateWithServer(token) {
       if (response.status === 'VALID') {
 
         showResult(
-          'valid',
-          currentMode === 'attendance'
-            ? '✓ KEHADIRAN BERHASIL'
-            : '✓ TIKET MAKAN BERHASIL',
+          'success',
+          '✓ BERHASIL',
           response.message,
           response.nama,
           response.waktu
@@ -370,10 +535,8 @@ function validateWithServer(token) {
       } else if (response.status === 'USED') {
 
         showResult(
-          'used',
-          currentMode === 'attendance'
-            ? '✕ SUDAH CHECK-IN'
-            : '✕ TIKET MAKAN SUDAH DIGUNAKAN',
+          'duplicate',
+          '✕ SUDAH DIGUNAKAN',
           response.message,
           response.nama,
           response.waktu
@@ -382,33 +545,37 @@ function validateWithServer(token) {
       } else if (response.status === 'INVALID') {
 
         showResult(
-          'invalid',
-          '⚠ TIKET TIDAK VALID',
+          'warning',
+          '⚠ QR TIDAK VALID',
           response.message
         );
 
       } else {
 
         showResult(
-          'error',
+          'failed',
           'KESALAHAN SERVER',
           response.message || 'Terjadi kesalahan.'
         );
 
       }
 
+    } catch (error) {
+
+      showResult(
+        'failed',
+        'KESALAHAN',
+        'Gagal membaca hasil server.'
+      );
+
     } finally {
 
-      processing = false;
-
-      document.getElementById('status').textContent =
-        'Siap untuk scan peserta berikutnya.';
+      finish();
 
     }
 
   };
 
-  const script = document.createElement('script');
 
   const url = new URL(API_URL);
 
@@ -418,35 +585,42 @@ function validateWithServer(token) {
   url.searchParams.set('callback', callbackName);
   url.searchParams.set('_', Date.now());
 
+
   script.src = url.toString();
 
   script.onerror = function() {
 
     showResult(
-      'error',
+      'failed',
       'KONEKSI GAGAL',
-      'Tidak dapat menghubungi Google Apps Script.'
+      'Tidak dapat menghubungi server. Periksa koneksi internet.'
     );
 
-    processing = false;
-
-    document.getElementById('status').textContent =
-      'Silakan coba kembali.';
-
-    script.remove();
-    delete window[callbackName];
+    finish();
 
   };
 
-  script.onload = function() {
-    script.remove();
-    delete window[callbackName];
-  };
+
+  requestTimer = setTimeout(function() {
+
+    if (completed) return;
+
+    showResult(
+      'failed',
+      'SERVER TIMEOUT',
+      'Server tidak merespons. Silakan coba kembali.'
+    );
+
+    finish();
+
+  }, 20000);
+
 
   document.body.appendChild(script);
 
 }
 
 </script>
+
 </body>
 </html>
