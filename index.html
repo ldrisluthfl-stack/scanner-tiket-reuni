@@ -1,23 +1,14 @@
 
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
-
 <meta charset="UTF-8">
-
-<meta name="viewport"
-content="width=device-width, initial-scale=1">
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scanner Tiket Reuni</title>
-
 <script src="https://unpkg.com/html5-qrcode"></script>
 
 <style>
-
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -37,10 +28,6 @@ body {
   margin-bottom: 20px;
 }
 
-.header h2 {
-  margin-bottom: 5px;
-}
-
 .card {
   background: white;
   padding: 18px;
@@ -49,10 +36,23 @@ body {
   box-shadow: 0 2px 8px rgba(0,0,0,.06);
 }
 
-#reader {
-  width: 100%;
-  overflow: hidden;
-  border-radius: 10px;
+.mode {
+  display: flex;
+  gap: 10px;
+}
+
+.mode button {
+  width: 50%;
+  margin-top: 0;
+  background: #94a3b8;
+}
+
+.mode button.active.attendance {
+  background: #2563eb;
+}
+
+.mode button.active.meal {
+  background: #16a34a;
 }
 
 button {
@@ -63,17 +63,22 @@ button {
   font-size: 16px;
   font-weight: bold;
   margin-top: 10px;
-  background: #2563eb;
   color: white;
   cursor: pointer;
 }
+
+#startBtn { background: #2563eb; }
+#startBtn.meal { background: #16a34a; }
+.stop { background: #64748b; }
 
 button:disabled {
   opacity: .5;
 }
 
-.stop {
-  background: #64748b;
+#reader {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
 }
 
 #result {
@@ -119,84 +124,114 @@ button:disabled {
   font-size: 13px;
   color: #64748b;
 }
-
 </style>
-
 </head>
 
 <body>
-
 <div class="container">
 
   <div class="header">
     <h2>🎟️ SCANNER TIKET REUNI</h2>
-    <p class="small">
-      Sistem Validasi Kehadiran Peserta
+    <p class="small">Sistem Validasi Peserta Reuni</p>
+  </div>
+
+  <div class="card">
+    <h3>Pilih Aktivitas</h3>
+
+    <div class="mode">
+      <button id="attendanceBtn"
+        class="active attendance"
+        onclick="selectMode('attendance')">
+        ✓ KEHADIRAN
+      </button>
+
+      <button id="mealBtn"
+        onclick="selectMode('meal')">
+        🍽 MAKAN
+      </button>
+    </div>
+
+    <p id="modeInfo" class="small">
+      Mode aktif: KEHADIRAN
     </p>
   </div>
 
   <div class="card">
-
     <div id="reader"></div>
 
-    <button id="startBtn"
-      onclick="startScanner()">
+    <button id="startBtn" onclick="startScanner()">
       MULAI SCAN QR CODE
     </button>
 
-    <button id="stopBtn"
-      class="stop"
-      onclick="stopScanner()"
-      style="display:none">
+    <button id="stopBtn" class="stop"
+      onclick="stopScanner()" style="display:none">
       STOP KAMERA
     </button>
 
-    <p id="status">
-      Scanner belum diaktifkan.
-    </p>
-
+    <p id="status">Scanner belum diaktifkan.</p>
   </div>
 
   <div id="result"></div>
 
   <div class="card">
-
     <h3>Petunjuk Petugas</h3>
-
-    <p>1. Aktifkan kamera scanner.</p>
-    <p>2. Arahkan kamera ke QR Code.</p>
-    <p>3. Tunggu hasil validasi.</p>
-    <p>4. Tekan scan berikutnya.</p>
-
+    <p>1. Pilih aktivitas Kehadiran atau Makan.</p>
+    <p>2. Aktifkan kamera scanner.</p>
+    <p>3. Arahkan kamera ke QR Code peserta.</p>
+    <p>4. Tunggu hasil validasi.</p>
+    <p>5. Lanjutkan scan peserta berikutnya.</p>
   </div>
 
 </div>
 
-
 <script>
 
-// ==================================
-// KONFIGURASI
-// ==================================
-
-// GANTI DENGAN URL WEB APP ANDA
+// URL GOOGLE APPS SCRIPT
 const API_URL =
 'https://script.google.com/macros/s/AKfycbwBRpZ3PaP8H90P36iQMfjHcDCkD6LYH4tZMLuq4X7takbFXYDvMljEYLCvjMDs_zfH/exec';
-
-
-// ==================================
-// VARIABEL
-// ==================================
 
 let scanner = null;
 let scanning = false;
 let processing = false;
 
+// MODE AKTIVITAS
+let currentMode = 'attendance';
 
-// ==================================
+function selectMode(mode) {
+
+  if (scanning || processing) {
+    alert('Hentikan scanner terlebih dahulu.');
+    return;
+  }
+
+  currentMode = mode;
+
+  document.getElementById('attendanceBtn')
+    .className = mode === 'attendance'
+    ? 'active attendance' : '';
+
+  document.getElementById('mealBtn')
+    .className = mode === 'meal'
+    ? 'active meal' : '';
+
+  document.getElementById('modeInfo').textContent =
+    mode === 'attendance'
+    ? 'Mode aktif: KEHADIRAN'
+    : 'Mode aktif: MAKAN';
+
+  const startBtn = document.getElementById('startBtn');
+
+  startBtn.className = mode === 'meal' ? 'meal' : '';
+
+  startBtn.textContent =
+    mode === 'attendance'
+    ? 'MULAI SCAN KEHADIRAN'
+    : 'MULAI SCAN MAKAN';
+
+  document.getElementById('result').style.display = 'none';
+}
+
 // MENAMPILKAN HASIL
-// ==================================
-
 function showResult(type, title, message, nama, waktu) {
 
   const box = document.getElementById('result');
@@ -216,16 +251,10 @@ function showResult(type, title, message, nama, waktu) {
 
   box.innerHTML = html;
   box.style.display = 'block';
-
 }
 
-
-// ==================================
-// KEAMANAN TAMPILAN TEKS
-// ==================================
-
+// KEAMANAN TEKS
 function escapeHtml(value) {
-
   return String(value).replace(/[&<>"']/g, c => ({
     '&': '&amp;',
     '<': '&lt;',
@@ -233,29 +262,12 @@ function escapeHtml(value) {
     '"': '&quot;',
     "'": '&#39;'
   })[c]);
-
 }
 
-
-// ==================================
-// MEMULAI KAMERA
-// ==================================
-
+// MULAI KAMERA
 async function startScanner() {
 
   if (scanning || processing) return;
-
-  if (!API_URL.includes('/macros/s/') ||
-      API_URL.includes('GANTI_DENGAN_URL')) {
-
-    showResult(
-      'error',
-      'KONFIGURASI BELUM SELESAI',
-      'Masukkan URL Web App Google Apps Script terlebih dahulu.'
-    );
-
-    return;
-  }
 
   document.getElementById('result').style.display = 'none';
 
@@ -269,10 +281,7 @@ async function startScanner() {
       { facingMode: 'environment' },
       {
         fps: 10,
-        qrbox: {
-          width: 230,
-          height: 230
-        }
+        qrbox: { width: 230, height: 230 }
       },
       onScanSuccess
     );
@@ -290,50 +299,31 @@ async function startScanner() {
     showResult(
       'error',
       'KAMERA GAGAL',
-      'Periksa izin kamera Chrome, koneksi internet, dan pengaturan kamera HP.'
+      'Periksa izin kamera dan koneksi internet.'
     );
 
-    document.getElementById('status').textContent =
-      String(error);
-
   }
-
 }
 
-
-// ==================================
-// MENGHENTIKAN KAMERA
-// ==================================
-
+// STOP KAMERA
 async function stopScanner() {
 
   if (!scanner || !scanning) return;
 
   try {
-
     await scanner.stop();
-
-    scanning = false;
-
-    document.getElementById('startBtn').style.display = 'block';
-    document.getElementById('stopBtn').style.display = 'none';
-
-    document.getElementById('status').textContent =
-      'Kamera berhenti.';
-
   } catch (error) {
-
     console.log(error);
-
   }
+
+  scanning = false;
+
+  document.getElementById('startBtn').style.display = 'block';
+  document.getElementById('stopBtn').style.display = 'none';
 
 }
 
-
-// ==================================
-// QR CODE BERHASIL DIBACA
-// ==================================
-
+// QR BERHASIL DIBACA
 async function onScanSuccess(decodedText) {
 
   if (processing) return;
@@ -355,16 +345,12 @@ async function onScanSuccess(decodedText) {
 
 }
 
-
-// ==================================
-// MENGIRIM TOKEN KE GOOGLE
-// ==================================
-
+// KIRIM DATA KE GOOGLE APPS SCRIPT
 function validateWithServer(token) {
 
-  const callbackName = 'handleTicketResponse';
+  const callbackName =
+    'handleTicketResponse';
 
-  // Fungsi penerima hasil JSONP
   window[callbackName] = function(response) {
 
     try {
@@ -373,7 +359,9 @@ function validateWithServer(token) {
 
         showResult(
           'valid',
-          '✓ TIKET VALID',
+          currentMode === 'attendance'
+            ? '✓ KEHADIRAN BERHASIL'
+            : '✓ TIKET MAKAN BERHASIL',
           response.message,
           response.nama,
           response.waktu
@@ -383,7 +371,9 @@ function validateWithServer(token) {
 
         showResult(
           'used',
-          '✕ TIKET SUDAH DIGUNAKAN',
+          currentMode === 'attendance'
+            ? '✕ SUDAH CHECK-IN'
+            : '✕ TIKET MAKAN SUDAH DIGUNAKAN',
           response.message,
           response.nama,
           response.waktu
@@ -402,7 +392,7 @@ function validateWithServer(token) {
         showResult(
           'error',
           'KESALAHAN SERVER',
-          response.message
+          response.message || 'Terjadi kesalahan.'
         );
 
       }
@@ -412,12 +402,11 @@ function validateWithServer(token) {
       processing = false;
 
       document.getElementById('status').textContent =
-        'Siap untuk scan tiket berikutnya.';
+        'Siap untuk scan peserta berikutnya.';
 
     }
 
   };
-
 
   const script = document.createElement('script');
 
@@ -425,6 +414,7 @@ function validateWithServer(token) {
 
   url.searchParams.set('action', 'validate');
   url.searchParams.set('token', token);
+  url.searchParams.set('activity', currentMode);
   url.searchParams.set('callback', callbackName);
   url.searchParams.set('_', Date.now());
 
@@ -435,7 +425,7 @@ function validateWithServer(token) {
     showResult(
       'error',
       'KONEKSI GAGAL',
-      'Tidak dapat menghubungi Google Apps Script. Periksa URL dan koneksi internet.'
+      'Tidak dapat menghubungi Google Apps Script.'
     );
 
     processing = false;
@@ -444,17 +434,13 @@ function validateWithServer(token) {
       'Silakan coba kembali.';
 
     script.remove();
-
     delete window[callbackName];
 
   };
 
   script.onload = function() {
-
     script.remove();
-
     delete window[callbackName];
-
   };
 
   document.body.appendChild(script);
@@ -462,6 +448,5 @@ function validateWithServer(token) {
 }
 
 </script>
-
 </body>
 </html>
